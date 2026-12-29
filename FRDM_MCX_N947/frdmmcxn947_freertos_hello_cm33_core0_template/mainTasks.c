@@ -5,11 +5,75 @@
 
 TimerHandle_t timerHandle_AB;
 TimerHandle_t timerHandle_fsmUART;
+
 QueueHandle_t queueHandle_AB;
 QueueHandle_t queueHandle_fsmUART = NULL;
+
 TaskHandle_t xTaskStateMachineHandler_UART = NULL;
 TaskHandle_t xTaskStateMachineHandler_fsmUART = NULL;
 TaskHandle_t xTaskStateMachineHandler_AB = NULL;
+
+/*----------------------------------------------------------*/
+StreamBufferHandle_t xStreamBuffer = NULL;
+
+static const char *pcStringToSend    = "test string.\r\n";
+static const char *pcStringToReceive = "test string.\r\n";
+static BaseType_t xDemoStatus = pdPASS;
+
+
+void vStartStreamBufferTasks(void)
+{
+    /* Create the stream buffer. */
+    xStreamBuffer = xStreamBufferCreate(sbiSTREAM_BUFFER_LENGTH_BYTES, sbiSTREAM_BUFFER_TRIGGER_LEVEL);
+    if (xStreamBuffer == NULL) {
+        /* The stream buffer was not created. */
+        xDemoStatus = pdFAIL;
+    }
+
+    if( xTaskCreate(prvReceivingTask, "StreamBuffer Rx Task", configMINIMAL_STACK_SIZE, 
+        NULL, tskIDLE_PRIORITY + 2, NULL) != pdPASS ){
+        xDemoStatus = pdFAIL;
+    }
+
+}   
+
+void prvReceivingTask(void *pvParameters)
+{
+    (void) pvParameters;
+
+    char cRxBuffer[50];
+    BaseType_t xNextByte = 0;
+
+    configASSERT(sizeof(cRxBuffer) > strlen(pcStringToReceive));
+    configASSERT(cRxBuffer, 0x00, sizeof(cRxBuffer));
+    memset(cRxBuffer, 0x00, sizeof(cRxBuffer));
+
+    while(1)
+    {
+        /* Block until data is available in the stream buffer. */
+        xReceivedBytes = xStreamBufferReceive(xStreamBuffer, (void *) &(cRxBuffer[xNextByte]), sizeof(char), portMAX_DELAY);
+
+        if( xReceivedBytes > 0 )
+        {
+            /* Data was received from the stream buffer. Process it here. */
+            cRxBuffer[xReceivedBytes] = '\0'; // Null-terminate the received string
+            PRINTF("Received: %s", cRxBuffer);
+        }
+    }
+}
+
+void vBasicStreamBufferSendFromTimerISR(void)
+{
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+
+    /* Send data to the stream buffer from an ISR context. */
+    xStreamBufferSendFromISR(xStreamBuffer, (void *)pcStringToSend, strlen(pcStringToSend), &xHigherPriorityTaskWoken);
+
+    /* If sending to the stream buffer caused a task to unblock, and the unblocked task has a higher priority than the currently running task, then request a context switch. */
+    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+}
+
+/*----------------------------------------------------------*/
 
 void vTaskCreate_UART(void)
 {

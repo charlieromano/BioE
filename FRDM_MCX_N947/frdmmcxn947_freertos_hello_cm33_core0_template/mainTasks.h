@@ -46,4 +46,15 @@ void timerCallback_fsmUART(TimerHandle_t xTimerHandle);
 void vTaskValve(void *pvParameters);
 void vTaskPump(void *pvParameters);
 
+/*----------------------------------------------------------*/
+#include <string.h>
+
+#define sbiSTREAM_BUFFER_LENGTH_BYTES    ((ssize_t) 100)
+#define sbiSTREAM_BUFFER_TRIGGER_LEVEL   ((BaseType_t) 10)
+
+void prvReceivingTask(void *pvParameters);
+
+
+/*----------------------------------------------------------*/
+
 #endif /* MAIN_TASKS_H_ */
