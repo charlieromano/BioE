@@ -1,0 +1,15 @@
+{
+  "version": "26.10.1",
+  "toolchainPath": "C:/NXP/MCUXpressoIDE_24.12.148/ide/tools",
+  "linkedProjects": [],
+  "trustZoneType": "none",
+  "multicoreType": "none",
+  "projectType": "sdk-freestanding",
+  "sdk": {
+    "version": "25.03.00",
+    "path": "${userHome}/Documents/Personal/Proyectos/BioE/FRDM_MCX_N947",
+    "boardId": "frdmmcxn947",
+    "deviceId": "MCXN947",
+    "coreId": "cm33_core0_MCXN947"
+  }
+}
